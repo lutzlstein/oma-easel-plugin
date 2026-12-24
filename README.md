@@ -38,15 +38,16 @@ Removing or disabling the plugin gives the background back to Omarchy's renderer
 
 ## Install
 
-This plugin is a companion to a native app, so it takes two steps:
+This plugin is a companion to a native app, so install the app, then the plugin:
 
 ```sh
-curl -LO https://github.com/lutzlstein/oma-easel/releases/latest/download/oma-easel-x86_64.pkg.tar.zst
-sudo pacman -U oma-easel-x86_64.pkg.tar.zst
+curl -fLO https://github.com/lutzlstein/oma-easel/releases/download/v0.5.2/oma-easel-x86_64.pkg.tar.zst
+echo "296e448e8863f150ca2e1aaf9769d3c39a58a1dc15714c0032e7f59d43d8f5d4  oma-easel-x86_64.pkg.tar.zst" | sha256sum -c &&
+  sudo pacman -U oma-easel-x86_64.pkg.tar.zst
 omarchy plugin add https://github.com/lutzlstein/oma-easel-plugin --enable
 ```
 
-The first installs the app from its latest GitHub release, pulling its dependencies from the Arch repos: `qt6-base`, `qt6-declarative`, `qt6-wayland`, `imagemagick`, `xdg-desktop-portal`, `libsecret`, and optionally `codex`. The second adds the bar widget. Installing the plugin first also works: the widget offers the app's install command when you click it.
+The first two install the app from one GitHub release, if the file matches its checksum, pulling its dependencies from the Arch repos: `qt6-base`, `qt6-declarative`, `qt6-wayland`, `imagemagick`, `xdg-desktop-portal`, `libsecret`, and optionally `codex`. The last adds the bar widget. Installing the plugin first also works: the widget offers the app's install command when you click it.
 
 The panel needs Oma Easel 0.5.0 or newer; with an older app it says to update. After updating the plugin, run `omarchy restart shell` to load the new widget.
 
