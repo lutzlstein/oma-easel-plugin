@@ -24,6 +24,20 @@ BarWidget {
   // work together; otherwise the installed one.
   property string app: "oma-easel"
 
+  // The app release a click installs when the app is missing, and the SHA-256
+  // of its package. bin/sync-plugin in the app's repository writes both lines
+  // for each release; a package can't hold its own checksum, so the copy the
+  // app ships names the release before it.
+  readonly property string appVersion: "0.5.3"
+  readonly property string appSha256: "8137609cfc4ed22991de1e83aa574c1ec8ebdb995e5e2b39dc11c7fb775ed90d"
+  // Downloaded first: given a URL, pacman also wants a signature file, which
+  // the release doesn't have, and fails with a 404. Nothing is installed
+  // unless the file matches the checksum.
+  readonly property string installCommand: "f=\"$(mktemp -d)/oma-easel-x86_64.pkg.tar.zst\""
+    + " && curl -fL -o \"$f\" https://github.com/lutzlstein/oma-easel/releases/download/v" + root.appVersion + "/oma-easel-x86_64.pkg.tar.zst"
+    + " && echo \"" + root.appSha256 + "  $f\" | sha256sum -c"
+    + " && sudo pacman -U \"$f\""
+
   readonly property string glyph: "󰏘"
   readonly property string label: root.generating > 0
     ? root.glyph + " " + (root.total - root.generating) + "/" + root.total
@@ -72,9 +86,7 @@ BarWidget {
 
   function activate() {
     if (!root.installed) {
-      // Downloaded first: given a URL, pacman also wants a signature file,
-      // which the release doesn't have, and fails with a 404.
-      Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "f=\"$(mktemp -d)/oma-easel-x86_64.pkg.tar.zst\" && curl -fL -o \"$f\" https://github.com/lutzlstein/oma-easel/releases/latest/download/oma-easel-x86_64.pkg.tar.zst && sudo pacman -U \"$f\""])
+      Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", root.installCommand])
       return
     }
     root.opened ? root.close() : root.open()
